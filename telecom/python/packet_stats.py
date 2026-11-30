@@ -37,7 +37,7 @@ class packet_stats(gr.sync_block):
     payload_id from LELEC210X_packet_generator), plus a bit-error count
     reconstructed from (seed, payload_id) when payload_id is available.
 
-    SNR estimation
+    Es/N0 estimation
     --------------
     Es/N0 is estimated from the signal power measured by the synchronization
     block and the noise power estimated by onQuery_noise_estimation:
@@ -51,7 +51,7 @@ class packet_stats(gr.sync_block):
 
     On stop(), when ground truth is available, the performance per
     Es/N0 is saved as <out_prefix>_summary.csv (one row per Es/N0) together with
-    the SNR plots as PNG images. The per-packet records are saved as
+    the Es/N0 plots as PNG images. The per-packet records are saved as
     <out_prefix>.csv only if save_full_trace is set.
     out_prefix is the file name (with optional directory) without
     extension.
@@ -94,9 +94,9 @@ class packet_stats(gr.sync_block):
         if sdr_expected_payload is not None:
             self.sdr_expected_payload = np.mod(np.array(sdr_expected_payload), 255).astype(np.uint8)
 
-        # Expected number of transmissions per distinct SNR value (the
+        # Expected number of transmissions per distinct Es/N0 value (the
         # packet_generator's own "Npackets" parameter, which is a
-        # per-SNR count): used as the denominator for missed-detection
+        # per-Es/N0 count): used as the denominator for missed-detection
         # rate. <= 0 disables that plot (e.g. no packet_generator).
         self.packets_per_esn0 = int(packets_per_esn0)
         self.out_prefix       = out_prefix
@@ -154,9 +154,9 @@ class packet_stats(gr.sync_block):
                         msg += f", STO_est={record['est_sto']:8.2f}"
 
                 if record["est_esn0_db"] is not None:
-                    msg += f", SNR_est={record['est_esn0_db']:5.2f}dB"
+                    msg += f", Es/N0_est={record['est_esn0_db']:5.2f}dB"
                 else:
-                    msg += f", No SNR est. (probably no noise power estimation)"
+                    msg += f", No Es/N0 est. (probably no noise power estimation)"
 
                 if not self.reduced_print:
                     msg += f", {self.correct_pkt_rec:3d} correct packets over {self.pkt_rec_number:3d}"
@@ -200,7 +200,7 @@ class packet_stats(gr.sync_block):
         }
 
         # --- Estimate Es/N0 from receiver measurements ---
-        # SNR estimated purely from what the receiver measured (signal
+        # Es/N0 estimated purely from what the receiver measured (signal
         # power from synchronization, noise power from the callback),
         # independent of any ground truth.
         record["est_esn0_db"] = None
@@ -326,7 +326,7 @@ class packet_stats(gr.sync_block):
         stats_plots.plot_cfo_histogram(df, self.out_prefix, save_fig=True, logger=self.logger, close=True)
 
         if self.simulation and not df["true_esn0"].notna().any():
-            self.logger.info("[STATS] No ground-truth SNR tags found (no packet_generator?): skipping summary and SNR plots.")
+            self.logger.info("[STATS] No ground-truth Es/N0 tags found (no packet_generator?): skipping summary and Es/N0 plots.")
             return
 
         # --- Per-Es/N0 performance summary and plots ---

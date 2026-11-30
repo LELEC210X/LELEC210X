@@ -42,7 +42,7 @@ class onQuery_noise_estimation(gr.basic_block):
     The variance of a zero-mean complex baseband signal equals the total noise
     power N0 * Bf, where Bf is the receiver bandwidth. The preamble_detect block
     reads this estimate back via its own n0Bf attribute and attaches it to each
-    detected packet as an "est_noise_power" tag, enabling per-packet SNR estimation
+    detected packet as an "est_noise_power" tag, enabling per-packet Es/N0 estimation
     in packet_stats.
 
     Estimation should be triggered only when no signal is present (between packets),

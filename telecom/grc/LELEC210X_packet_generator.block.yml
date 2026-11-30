@@ -94,7 +94,7 @@ documentation: |-
   Once Npackets packets have been sent, the block signals end of
   stream, which stops the flowgraph.
 
-  The stream carries "ID", "cfo", "sto", "amp", "snr" and "payload_id"
+  The stream carries "ID", "cfo", "sto", "amp", "Es/N0" and "payload_id"
   tags on the first sample of every transmitted packet, giving
   downstream blocks (and the final receiver stage) access to the
   ground truth used to generate that packet.

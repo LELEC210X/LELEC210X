@@ -119,7 +119,7 @@ def compute_summary(df, isSimulation, payload_len, drate, fsamp, packets_per_esn
         s["bit_errors"] = np.nan
         s["ber"]        = np.nan
 
-    # --- Estimation error metrics (CFO RMSE, STO RMSE, mean SNR estimate) ---
+    # --- Estimation error metrics (CFO RMSE, STO RMSE, mean Es/N0 estimate) ---
     def _mean(col, fn=lambda x: x):
         if col not in df or not df[col].notna().any():
             return pd.Series(np.nan, index=esn0)
@@ -308,14 +308,14 @@ def plot_summary(summary, out_prefix=None, save_fig=False, logger=None, show=Fal
         fig_name,
         [("ber", summary["ber"].notna().any()), ("per", summary["per"].notna().any())], 4)
     if fig is not None:
-        curve(axes, "ber", summary["ber"], new, (esn0_label, "BER", "SNR vs BER"),
+        curve(axes, "ber", summary["ber"], new, (esn0_label, "BER", "Es/N0 vs BER"),
               yscale="log", ylim=(1e-6, 1), xlim=False, theory=ber_th)
-        curve(axes, "per", summary["per"], new, (esn0_label, "PER", "SNR vs PER error"),
+        curve(axes, "per", summary["per"], new, (esn0_label, "PER", "Es/N0 vs PER error"),
               yscale="log", ylim=(1e-6, 1), theory=per_th)
         finish(fig, fig_name, axes)
 
     # -------------------------------------------------------------------------
-    # Figure 2: CFO/STO estimation error, estimated SNR, and missed-detection rate
+    # Figure 2: CFO/STO estimation error, estimated Es/N0, and missed-detection rate
     # -------------------------------------------------------------------------
     fig_name = "esn0_vs_estimators"
     fig, axes, new = get_figure(
@@ -330,10 +330,10 @@ def plot_summary(summary, out_prefix=None, save_fig=False, logger=None, show=Fal
         curve(axes, "sto", summary["sto_rmse_symbols"], new,
               (esn0_label, "STO RMSE (symbols)", "STO Estimation"), yscale="log")
         curve(axes, "est_esn0", summary["est_esn0_mean"], new,
-              (esn0_label, "Estimated $E_{s}/N_{0}$", "Estimated SNR"), xlim=False, marker=".")
+              (esn0_label, "Estimated $E_{s}/N_{0}$", "Estimated Es/N0"), xlim=False, marker=".")
         curve(axes, "miss_rate", summary["miss_rate"], new,
               (esn0_label, "Missed detection rate", "Missed detection"), ylim=(-0.05, 1.05), xlim=False)
-        # Overlay the ideal "estimated = true" diagonal for the SNR estimator panel
+        # Overlay the ideal "estimated = true" diagonal for the Es/N0 estimator panel
         if new and is_sim and "est_esn0" in axes:
             axes["est_esn0"].plot(x, x, "--", color="black", label="Ideal")
         finish(fig, fig_name, axes)

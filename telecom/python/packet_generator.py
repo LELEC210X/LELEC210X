@@ -185,9 +185,9 @@ class packet_generator(gr.sync_block):
 
     EsN0 sweep
     ----------
-    The block sweeps over n_EsN0 linearly spaced SNR values between
+    The block sweeps over n_EsN0 linearly spaced Es/N0 values between
     EsN0_min and EsN0_max (dB). For each distinct payload content, the
-    same impaired waveform (CFO, STO) is replayed at every SNR step, only
+    same impaired waveform (CFO, STO) is replayed at every Es/N0 step, only
     rescaling the amplitude. This avoids re-running modulation per step.
     The TX amplitude realizing a target Es/N0 is:
         amp = noise_std * 10^(EsN0_dB/20) / sqrt(OSR_RX)
@@ -250,7 +250,7 @@ class packet_generator(gr.sync_block):
 
         self._amp = 1
 
-        # --- EsN0 sweep: pre-compute amplitude for each SNR step ---
+        # --- EsN0 sweep: pre-compute amplitude for each Es/N0 step ---
         # EsN0_lin = (amp^2 / noise_std^2)*OSR_RX  =>  amp = noise_std * (10^(EsN0_dB/20))/np.sqrt(OSR_RX)
         self.EsN0_min  = EsN0_min
         self.EsN0_max  = EsN0_max

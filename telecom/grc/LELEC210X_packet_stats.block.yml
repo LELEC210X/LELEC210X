@@ -94,11 +94,11 @@ documentation: |-
   "crc_ok" and, when synchronization ran, "est_cfo"/"est_sto"/
   "est_sig_pow"; and, when a LELEC210X_packet_generator actually drove
   the flowgraph (not the case for a real over-the-air experimental
-  setup), the ground truth "ID"/"cfo"/"sto"/"amp"/"snr"/"payload_id".
+  setup), the ground truth "ID"/"cfo"/"sto"/"amp"/"Es/N0"/"payload_id".
 
   noise_power (settable live via set_noise_power, e.g. from a GRC
   variable callback) is combined with the measured signal power to
-  produce a per-packet SNR estimate.
+  produce a per-packet Es/N0 estimate.
 
   When ground-truth tags are present, this block also reconstructs
   each payload from np.random.default_rng((seed, payload_id)) - seed
@@ -107,9 +107,9 @@ documentation: |-
 
   On flowgraph stop, all collected records are saved as
   "<out_prefix>.csv" (one row per packet) and, if ground truth was
-  available, "<out_prefix>_summary.csv" (one row per Es/N0), plus SNR vs
-  BER, SNR vs CFO error, SNR vs STO error and (if packets_per_snr > 0)
-  SNR vs missed-detection plots are saved as
-  "<out_prefix>_snr_vs_*.png".
+  available, "<out_prefix>_summary.csv" (one row per Es/N0), plus Es/N0 vs
+  BER, Es/N0 vs CFO error, Es/N0 vs STO error and (if packets_per_Es/N0 > 0)
+  Es/N0 vs missed-detection plots are saved as
+  "<out_prefix>_esN0_vs_*.png".
 
 file_format: 1

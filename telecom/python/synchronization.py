@@ -229,7 +229,7 @@ class synchronization(gr.basic_block):
 
             # --- Signal power estimation ---
             # Computed on the packet body (excluding first and last symbol guard),
-            # used by packet_stats to compute the per-packet SNR estimate.
+            # used by packet_stats to compute the per-packet Es/N0 estimate.
             y_power = x[(8*self.osr) : min(len(x), self.samples_to_pass) - (8*self.osr)]
             self.estimated_signal_power = np.dot(y_power, y_power.conj()).real / y_power.size
 
