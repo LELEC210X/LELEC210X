@@ -752,6 +752,18 @@ blocks:
     coordinate: [680, 624.0]
     rotation: 180
     state: disabled
+- name: rx_gain
+  id: variable
+  parameters:
+    comment: ''
+    value: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [80, 120.0]
+    rotation: 180
+    state: enabled
 - name: rxdfe_cutoff_config
   id: variable_qtgui_chooser
   parameters:
@@ -922,6 +934,7 @@ blocks:
     maxoutbuf: '4096'
     minoutbuf: '4096'
     query: noiseQuery
+    rx_gain: rx_gain
     sim_tag_delay: Tag_delay
     simulation: Simulation
     threshold: (detection_threshold if Simulation else detection_threshold_qt)

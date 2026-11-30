@@ -131,7 +131,7 @@ class packet_sender(gr.sync_block):
     Two ways to trigger it:
       1. Call `.trigger()` directly, e.g. from a GRC variable/
          callback field, or from an external script driving an
-         automated BER-vs-SNR sweep.
+         automated BER-vs-Es/N0 sweep.
       2. Wire a "QT GUI Message Push Button" block's message output
          port to this block's "trig" message input port in GRC.
 

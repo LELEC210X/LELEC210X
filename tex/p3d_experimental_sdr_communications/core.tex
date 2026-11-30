@@ -1,0 +1,149 @@
+\section{Setting up the transmitter}
+
+Testing the receiver with the application you developed during the semester is critical, but it is not practical to characterize the performance of the receiver. To gain flexibility, you can use the \texttt{EVAL\_RADIO} mode in the MCU software, which periodically sends a given number of packets at a given transmission power. These parameters will be programmable through the \texttt{uart-reader} application.
+
+\subsection{Activating bidirectional UART}
+
+To activate this, small modifications must be made to the MCU code. Open the MCU project with STM32 Cube IDE and double-click on the \texttt{.ioc} file. In the \textit{Pinout \& Configuration}, go in \textit{Connectivity} and select the \texttt{LPUART1}. In \textit{Parameter Settings}, verify that the data direction is set to receive \textbf{and} transmit. In \textit{NVIC Settings}, check the box for global interrupt. Finally, regenerate the code to apply the modifications. With this done, we can now send command to the MCU from the \texttt{uart-reader} application.
+
+\subsection{Configuring the software}
+
+In the \texttt{Core/Inc/config.h} file, you change the \texttt{RUN\_CONFIG} variable from \texttt{MAIN\_APP}, which executes the processing pipeline, to \texttt{EVAL\_RADIO}, which sends fixed packets with fixed parameters. This will ease the testing process of the wireless communication. You can also set the parameters of the radio transmitter. Check that the enable-radio flag is high. The second parameter you need to set is the base frequency, i.e., the carrier frequency.
+
+\subsubsection{Frequency allocation}
+Since all wireless transmissions use the same medium (i.e., the air), it is important that each group uses a different carrier frequency to avoid interfering with other groups.
+To this end, please use the following frequency allocation scheme, in which each group is allocated a bandwidth of \SI{2}{\mega\hertz}:
+\begin{table}[h]
+    \centering
+    \begin{tabular}{c|c}
+        Group number & Allocated carrier frequency\\
+        \hline
+        Group A & \SI{860}{\mega\hertz}\\
+         Group B & \SI{862}{\mega\hertz}\\
+         Group C & \SI{864}{\mega\hertz}\\
+         ... & ...
+    \end{tabular}
+    \caption{Frequency allocation scheme among the groups.}
+    \label{tab:freq_alloc}
+\end{table}
+
+For more details on the different parameters and modes in which the S2LP radio can be configured to, have a look at Tables 12 (page 13) and 40 (page 28) in the S2-LP datasheet.
+
+\subsubsection{Parameters of the eval radio mode}
+
+Now in the \texttt{Core/Inc/eval\_radio.h}, you can set several parameters : 
+\begin{itemize}
+    \item \texttt{INIT\_PA\_LEVEL} : initial transmission power, which can be modified through the UART,
+    \item \texttt{INIT\_N\_PACKETS} : initial number of packets sent on the blue button press, which can be modified through the UART, 
+    \item \texttt{PAYLOAD\_LEN} : length in bytes of the packet payload,
+    \item \texttt{PACKET\_DELAY} : delay in milliseconds in between packet transmissions,
+    \item \texttt{BLINK\_LED} : whether to blind LED or not in between packets.
+\end{itemize}
+
+\subsection{Launching the MCU application}
+
+You can now program the MCU with the compiled code and launch the \texttt{uart-reader} application. Connect a load to the RF port (either the antenna, or the cable connected to the SDR) and press the blue button. The MCU should tell you it is sending packet. You can now type in the UART terminal \texttt{P 5} to switch the transmit power to 5 dBm, or \texttt{N 20} to tell the MCU to send 20 packets on each button press. These commands allow you to easily change the transmission parameter during your measurement campaigns. 
+
+If you want to change additional parameters through the UART, check and modify \texttt{process\_command} function of the \texttt{Core/Src/eval\_radio.c} file.
+
+We can now setup go in GNU Radio to try to receive the packets (assuming you properly finished the P3b\&c).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Reception of packets and demodulation with GNU Radio}
+
+\subsection{Setting the flowgraph}
+
+You can now open the GNU Radio flowgraph of the project, which is the same one used for the simulations. The flowgraph is divided in different parts. The two upper ones handle either the simulation or the SDR, depending on one which one is enabled. Select all the blocks of the simulation part (maintain click to select multiple blocks), and press D to disable them. Now select all the blocks of the second part linked to the simulator, and enabled them by pressing E. Fig.~\ref{fig:flowgraph} shows which part must be enabled.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{figures/Flowgraph_overview.png}
+    \caption{GNU Radio flowgraph with the simulator part enabled.}
+    \label{fig:flowgraph}
+\end{figure}
+
+Only one parameter of the flowgraph should be modified, that is the carrier frequency. It will not affect GNU Radio but the SDR which is configured by the block \texttt{LELEC210X RF215 Config Stream Sender}. It sends commands to the HPS of the DE10-Nano, which then forwards them through an SPI to the RF chip. To change the carrier frequency, look for the QT GUI entry block \texttt{center\_freq\_hz} in the SDR part of the flowgraph. Modify the default value to your attributed carrier frequency. You will also be able to modify it during execution if needed.
+
+To be noted, if you already modified the payload length on the MCU, or any other parameters, they should be modified to match them. Indeed, one of the most common mistake is to launch the testbed while not being sure that the  transmitter and receiver share the same parameters. 
+
+
+\begin{bclogo}[couleur = gray!20, arrondi = 0.2, logo=\bcinfo]{GNU Radio Flowgraph Walkthrough}
+    An in-depth description of the GNU Radio flowgraph used in the project is available on \hyperref[https://moodle.uclouvain.be/mod/resource/view.php?id=702687]{moodle}. It provides an overview of the flowgraph as well as an explanation of the different parameters you have access.
+\end{bclogo}
+
+
+\section{Live demodulation}
+
+\subsection{How to properly use the SDR}
+
+The SDR you have access to is the combination of a DE10-Nano with a custom RF PCB. Here are a few good practices to avoid any trouble:
+\begin{itemize}
+    \item When plugged in, the SDR has an approximate 10 seconds startup time. Wait at least a few seconds before starting the execution of the GNU Radio flowgraph.
+    \item The communication between GNU Radio and the SDR works with TCP. To avoid leaving a communication interface open, always stop the flowgraph before unplugging the SDR.
+    \item If the GUI seems to freeze during its execution, close it, unplug the SDR and re-plug it. There might have been an issue at startup.
+\end{itemize}
+
+\subsection{Launching the flowgraph}
+
+With the SDR connected and the transmitter ready to send packets, you can now launch the GNU Radio application. A GUI window will appear (depending on installation, it might take a few seconds), and you have access to several parameters that will directly modify the reception and demodulation process. Here is a short description:
+
+\begin{itemize}
+    \item \texttt{RX gain}: this is the gain of the analog blocks of the AT86RF chip. Modify it to amplify the signal, and to some extent, the noise.
+    \item \texttt{Detection threshold}: this is the absolute threshold of the preamble detector that you have analyzed in the previous session.
+    \item \texttt{Carrier Freq.}: this is the carrier frequency use by the AT86RF125 chip for the downconversion. If not already set up for your specific frequency, you can modify or tune it here.
+    \item \texttt{Print packet info}: if enabled, print the information relative to each packet, e.g., CFO, STO and estimated SNR.
+    \item \texttt{Reduce print}: if enabled, print only the correctness of the packet and the estimated SNR.
+    \item \texttt{RXDFE config. for cutoff freq.}: this is the cutoff frequency of the digital filter on the AT86RF chip. You can modify it to see the effect on the spectrum. However, for the characterization of this semester, leave it to half $f_s$ for this semester.
+    \item \texttt{Receiver bandwidth}: this is the bandwidth of the analog filter of the AT86RF chip. You can modify it to see the effect on the spectrum. However, for the characterization of this semester, leave it to half $f_s$ for this semester.
+\end{itemize}
+
+You can now enable the detection and send packets with the transmitter. Modify the RX gain and the detection threshold in order to correctly receive them. Do not forget about the CFO and the possible ambiguity of its estimations.
+
+\section{Additional informations}
+
+\subsection{Measuring the noise level}
+
+To estimate $\boldsymbol{\sfrac{\varepsilon}{N_0}}$ in measurement, we first estimate the  symbol power $P_S$ and the noise power $P_N$ at the output of the low pass filter. The first is estimated in the synchronization block while the noise power is evaluated on query in the preamble detector by computing the variance of the received signal when no packet is transmitted,  $\sigma_f^2$. Recall from the previous hands-on that the noise power at the output of the low-pass filter can be calculated based on the filter taps. Here we will first derive its equivalent noise bandwidth as: 
+\begin{equation*}
+    f_{ENBW} = f_s * \frac{\sum_{k} |h[k]|^2}{|\sum_{k} h[k] |^2}.
+\end{equation*}
+
+Next, the noise power at the low-pass filter output can be expressed based on input AWGN, $\sigma_w^2$, as:
+\begin{equation*}
+    \sigma_f^2 = \sigma_w^2 \frac{f_{ENBW}}{f_s}.
+\end{equation*}
+
+We can now calculate the SNR based on the noise and signal power. To compute $P_S$, we evaluate the signal variance  when a packet is received, $\sigma_p^2$, and remove the noise contribution. Thereby, the SNR is computed as
+
+\begin{equation}
+    \textrm{SNR} = \frac{P_S}{P_N} = \frac{\sigma_p^2 - \sigma_f^2}{\sigma_f^2}.
+\end{equation}
+
+To derive $\boldsymbol{\sfrac{\varepsilon}{N_0}}$ based on the SNR, the signal power must be multiplied by the symbol duration to obtain the symbol energy, $\varepsilon$. The noise power must be normalized by the noise bandwidth which depends on the most restrictive filter, here the low-pass filter present in GNU Radio.
+
+
+\begin{equation}
+    \sfrac{\varepsilon}{N_0} = \frac{(\sigma_p^2 - \sigma_f^2)* (\sfrac{1}{B})}{\sigma_f^2 * (\sfrac{1}{f_{ENBW}})} = SNR \frac{f_{ENBW}}{B}.
+\end{equation}
+
+In practice, an estimate of the noise power $\sigma_f^2$ is obtained pressing the \textit{"Noise estimation query"} button during operation. The preamble detector block then performs several estimations of $\sigma_f^2$ and their mean is calculated.
+
+
+\begin{bclogo}[couleur = gray!20, arrondi = 0.2, logo=\bcattention]{Keeping the noise estimation relevant}
+    The flowgraph will not report the estimated $\sfrac{\varepsilon}{N_0}$ if you never press the estimation button. That is because no noise estimation is available and it cannot be computed. However, when you make your measurements, beware that changing the RX gain amplifies both the signal and the noise. In this case, the noise power estimation is cleared and you must press the button again.
+\end{bclogo}
+
+
+\subsection{Performing $\sfrac{\varepsilon}{N_0}$ measurements}
+
+To measure the performance of the wireless communication, you will use a similar procedure as in the simulator: send many packets at a given $\sfrac{\varepsilon}{N_0}$ and see how many are properly received. You can either do this with antennas or with the cable, the latter being much more reliable as you will not suffer from interference captured by the antenna. However, connecting the transmitter and receiver with a cable results in a significant power being received at the input of the receiver. To avoid saturation, you have 2 attenuators that you can use to reduce the incoming power. This, with a low RX gain should ensure you do not saturate.
+
+To make a meaningful measurement, regulate the transmission power and the RX gain such that the estimated $\sfrac{\varepsilon}{N_0}$ is inside the range you are trying to measure. Then, setup the detection threshold to avoid false alarm but detect the packets with the lowest power of you measurements. You can now send packets for a specific $\sfrac{\varepsilon}{N_0}$ and then change it by configuring another transmit power through the UART. This avoids changing the RX gain across measurements.
+
+
+\begin{bclogo}[couleur = gray!20, arrondi = 0.2, logo=\bcquestion]{Number of packet sents}
+    Do you need to send the same number of packets for each of the $\sfrac{\varepsilon}{N_0}$ you want to test? How will the number of packet sent affect the measurement? 
+\end{bclogo}
+
+As for the simulation, statistics are computed when stopping the flowgraph and can be recomputed with uv commands. More specifically, the \texttt{apps/plot\_cfo\_histogram.py} can be used to regenerate the CFO histogram from a trace file. The command are available in \texttt{uv} as \texttt{uv run plot-summaries} and \texttt{uv run plot-cfo-histogram}.

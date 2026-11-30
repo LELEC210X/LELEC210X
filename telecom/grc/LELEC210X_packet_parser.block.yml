@@ -41,7 +41,7 @@ documentation: |-
   passed - a "crc_ok" tag on the output carries the verdict - so that
   a downstream stats block (e.g. LELEC210X_packet_stats) can tell "wrong"
   packets apart from ones that were never detected at all. Every tag
-  found on the input (ID, cfo, sto, amp, snr, payload_id from
+  found on the input (ID, cfo, sto, amp, Es/N0, payload_id from
   LELEC210X_packet_generator; est_cfo, est_sto, est_sig_pow from
   LELEC210X_synchronization) is forwarded onto the output stream
   unchanged, alongside "crc_ok".

@@ -253,7 +253,7 @@ class packet_parser(gr.basic_block):
         is_correct = all(crc == crc_verif)
 
         # --- Tag forwarding ---
-        # Forward every tag found on the input (ID, cfo, sto, amp, snr,
+        # Forward every tag found on the input (ID, cfo, sto, amp, Es/N0,
         # payload_id from the generator; est_cfo, est_sto, est_sig_pow
         # from synchronization) onto this block's own output stream, at
         # the offset of the output item this call produces below, plus

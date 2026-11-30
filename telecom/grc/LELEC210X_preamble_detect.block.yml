@@ -4,11 +4,12 @@ category: "[LELEC210X]"
 
 templates:
   imports: import LELEC210X
-  make: LELEC210X.preamble_detect(${common_params}, ${threshold}, ${enable}, ${filter_len},${simulation}, ${ideal_detect},${query},${sim_tag_delay})
+  make: LELEC210X.preamble_detect(${common_params}, ${threshold}, ${enable}, ${filter_len},${simulation}, ${ideal_detect},${query},${sim_tag_delay}, ${rx_gain})
   callbacks:
   - query_estimation(${query})
   - set_enable(${enable})
   - set_threshold(${threshold})
+  - change_noise_floor(${rx_gain})
 
 #  Make one 'parameters' list entry for every parameter you want settable from the GUI.
 #     Keys include:
@@ -41,6 +42,9 @@ parameters:
     dtype: int
   - id: sim_tag_delay
     label: (Sim) Tag delay (FIR compens.)
+    dtype: int
+  - id: rx_gain
+    label: RX Gain (for N0 mod.)
     dtype: int
 
 #  Make one 'inputs' list entry per input and one 'outputs' list entry per output.

@@ -90,7 +90,7 @@ class preamble_detect(gr.basic_block):
     receive bandwidth) from the idle samples and publishes it via a PMT tag.
     """
 
-    def __init__(self, common_params, threshold, enable, filter_len, simulation, ideal_detect,query,sim_tag_delay):
+    def __init__(self, common_params, threshold, enable, filter_len, simulation, ideal_detect,query,sim_tag_delay,rx_gain):
         p = parse_common_params(common_params)
         self.drate = p["data_rate"]
         self.fdev = p["fdev"]
@@ -171,6 +171,9 @@ class preamble_detect(gr.basic_block):
 
     def set_threshold(self, threshold):
         self.threshold = threshold
+
+    def change_noise_floor(self,rx_gain):
+        self.n0Bf=0
 
     def stop(self):
         if self.simulation:
@@ -282,7 +285,7 @@ class preamble_detect(gr.basic_block):
 
                     if (self.simulation == 0) and (self.n0Bf != 0):
                         # In hardware mode, attach the most recent noise power estimate
-                        # so that packet_stats can compute the per-packet SNR.
+                        # so that packet_stats can compute the per-packet Es/N0.
                         key_detection_n0Bf     = pmt.intern("est_noise_power")
                         val_detection_n0Bf     = pmt.from_double(self.n0Bf)
                         self.add_item_tag(0, abs_offset, key_detection_n0Bf, val_detection_n0Bf)
