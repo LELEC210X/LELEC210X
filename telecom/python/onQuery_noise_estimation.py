@@ -19,8 +19,6 @@
 #
 
 
-from distutils.version import LooseVersion
-
 import numpy as np
 import pmt
 from gnuradio import gr
@@ -42,7 +40,7 @@ class onQuery_noise_estimation(gr.basic_block):
     The variance of a zero-mean complex baseband signal equals the total noise
     power N0 * Bf, where Bf is the receiver bandwidth. The preamble_detect block
     reads this estimate back via its own n0Bf attribute and attaches it to each
-    detected packet as an "est_noise_power" tag, enabling per-packet SNR estimation
+    detected packet as an "est_noise_power" tag, enabling per-packet Es/N0 estimation
     in packet_stats.
 
     Estimation should be triggered only when no signal is present (between packets),
@@ -68,7 +66,7 @@ class onQuery_noise_estimation(gr.basic_block):
     def __init__(self, n_samples, n_est, query, osr):
         self.osr = osr
         self.n_samples = n_samples  # samples per estimation batch
-        self.n_est = n_est          # number of batches to average
+        self.n_est = n_est  # number of batches to average
         self.mean_noise_est = 0
         self.est_counter = 1
         self.noise_est = None
